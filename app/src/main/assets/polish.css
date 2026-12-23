@@ -19,3 +19,17 @@
 body:has(#home[hidden]) h1{font-size:20px;margin:0}body:has(#home[hidden]) .slogan{display:none}
 #rmsg{white-space:pre-line}#ronda .card{width:64px;height:96px;margin:3px}#ronda .card em{line-height:0}
 #dice{display:inline-flex;align-items:center;justify-content:center;padding:0}
+#board,#cboard{transform:perspective(900px) rotateX(32deg);transform-style:preserve-3d;margin-top:-10px;margin-bottom:-14px;box-shadow:0 0 0 2px #f1d58e,0 10px 0 #5a421a,0 16px 0 #3a2a10,0 34px 30px #000c}
+#board div,#cboard div{transform-style:preserve-3d}
+#board i{width:42%;height:66%;border:0;border-radius:50% 50% 35% 35%;position:relative;transform-origin:bottom;transform:rotateX(-45deg) translateY(-20%);background-image:linear-gradient(90deg,#fff7,#fff0 45%,#0007);box-shadow:0 3px 3px #000a}
+#board i::after{content:'';position:absolute;left:5%;top:-45%;width:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#fff0 45%),inherit;background-color:inherit;box-shadow:inset -2px -3px 4px #0008}
+#board i.can{outline:2px solid #000;animation:hop .5s infinite alternate}@keyframes hop{to{transform:rotateX(-45deg) translateY(-55%)}}
+.pc{display:block;transform-origin:bottom;transform:rotateX(-35deg) translateY(-8%) scale(1.12);text-shadow:1px 1px 0 #666,2px 2px 0 #444,3px 6px 5px #000a;pointer-events:none}
+#dice{width:96px;height:96px;background:none;border:0;box-shadow:none;perspective:400px}
+.cube{display:block;width:56px;height:56px;position:relative;transform-style:preserve-3d;transition:transform .07s linear}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(#fff,#ddd5c2);border:1px solid #998;border-radius:9px}
+.face .half{grid-template:repeat(3,11px)/repeat(3,11px)}
+.f0{transform:translateZ(28px)}.f1{transform:rotateY(180deg) translateZ(28px)}.f2{transform:rotateY(90deg) translateZ(28px)}.f3{transform:rotateY(-90deg) translateZ(28px)}.f4{transform:rotateX(90deg) translateZ(28px)}.f5{transform:rotateX(-90deg) translateZ(28px)}
+#line,#rtable{transform:perspective(700px) rotateX(30deg)}
+.tile{box-shadow:0 2px 0 #c9bd9c,0 5px 0 #9d8f6c,0 6px 0 #6f654c,0 10px 8px #000a}
+.card{box-shadow:0 2px 0 #cbbf9f,0 4px 0 #9d8f6c,0 10px 10px #000a}

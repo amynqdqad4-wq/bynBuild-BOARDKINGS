@@ -28,3 +28,10 @@ draw=function(){oldDraw();const c=$('board').children,at=(r,k)=>c[r*15+k];
  [0,13,26,39].forEach((i,p)=>{const[r,k]=TRACK[i].split(',');at(+r,+k).style.background=COL[p]+'99'});
  const tri=(a,x,y)=>`linear-gradient(${a},${x} 50%,${y} 50%)`,[R_,G_,Y_,B_]=COL;
  [[6,6,tri('45deg',R_,G_)],[6,7,G_],[6,8,tri('135deg',G_,Y_)],[7,6,R_],[7,7,'#d9b45b'],[7,8,Y_],[8,6,tri('135deg',R_,B_)],[8,7,B_],[8,8,tri('45deg',B_,Y_)]].forEach(([r,k,v])=>{at(r,k).style.background=v;at(r,k).style.borderColor='transparent'})};
+const cube=mk('cube',[1,6,3,4,5,2].map((n,i)=>`<span class="face f${i}">${half(n)}</span>`).join(''));
+const ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],5:[-90,0],2:[90,0]};let spins=0;
+function die3d(){const d=$('dice'),t=d.textContent;if(!t)return;const n='⚀⚁⚂⚃⚄⚅'.indexOf(t)+1,[x,y]=n?ROT[n]:[-25,35];if(n)spins++;
+ d.replaceChildren(cube);cube.style.transform=`rotateX(${x}deg) rotateY(${y+spins*360}deg)`}
+new MutationObserver(die3d).observe($('dice'),{childList:true});die3d();
+const prevC=cdraw;
+cdraw=function(){prevC();for(const e of $('cboard').children){const t=e.textContent;if(t){const p=mk('pc');p.textContent=t;e.replaceChildren(p)}}};
