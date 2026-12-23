@@ -1,0 +1,74 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:14px;background:#101014;color:#eee;font-family:sans-serif;text-align:center}
+h1{color:#d9b45b;font:700 30px serif;letter-spacing:2px;margin:8px}
+button,input,select{font-size:16px;padding:10px 16px;border-radius:8px;border:1px solid #d9b45b;background:#1d1d24;color:#eee;margin:4px}
+.gold{background:#d9b45b;color:#111;font-weight:700}
+#board{display:grid;grid-template:repeat(15,1fr)/repeat(15,1fr);direction:ltr;width:min(94vw,440px);aspect-ratio:1;margin:auto;background:#e9e4d6}
+#board div{border:1px solid #0002;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;min-width:0;min-height:0;color:#555;font-size:12px}
+i{width:45%;height:45%;min-width:9px;min-height:9px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #000}
+i.can{border-color:#000;animation:p .6s infinite alternate}@keyframes p{to{transform:scale(1.35)}}
+#dice{font-size:52px;line-height:1;width:80px;height:72px}
+</style>
+<h1>♚ BOARD KINGS</h1><p>Rule Every Game.</p>
+<section id="home">
+ <input id="name" aria-label="اسم اللاعب" maxlength="16"><p id="stats"></p>
+ <h2>LUDO</h2>
+ <select id="mode"><option value="ai">ضد الكمبيوتر</option><option value="local">على نفس الهاتف</option></select>
+ <select id="count"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option></select>
+ <select id="level"><option value="0">سهل</option><option value="1" selected>متوسط</option></select>
+ <br><button class="gold" onclick="start()">العب</button><button id="snd" onclick="S.mute=!S.mute;show()"></button>
+</section>
+<section id="game" hidden>
+ <h3 id="msg"></h3><div id="board"></div><button id="dice" onclick="roll()">🎲</button><br>
+ <button onclick="start()">إعادة المباراة</button><button onclick="back()">القائمة</button>
+</section>
+<script>
+const $=id=>document.getElementById(id), COL=['#c62828','#2e7d32','#f9a825','#1565c0'], NAMES=['الأحمر','الأخضر','الأصفر','الأزرق'];
+const TRACK='6,1 6,2 6,3 6,4 6,5 5,6 4,6 3,6 2,6 1,6 0,6 0,7 0,8 1,8 2,8 3,8 4,8 5,8 6,9 6,10 6,11 6,12 6,13 6,14 7,14 8,14 8,13 8,12 8,11 8,10 8,9 9,8 10,8 11,8 12,8 13,8 14,8 14,7 14,6 13,6 12,6 11,6 10,6 9,6 8,5 8,4 8,3 8,2 8,1 8,0 7,0 6,0'.split(' ');
+const HOME=['7,1 7,2 7,3 7,4 7,5','1,7 2,7 3,7 4,7 5,7','7,13 7,12 7,11 7,10 7,9','13,7 12,7 11,7 10,7 9,7'].map(s=>s.split(' '));
+const BASE=[[2,2],[2,11],[11,11],[11,2]], SAFE=[0,8,13,21,26,34,39,47];
+let S={name:'لاعب',coins:0,xp:0,wins:0,losses:0,mute:false};
+try{Object.assign(S,JSON.parse(localStorage.bk))}catch(e){}
+let G=null, timers=[], ac;
+const later=(f,t)=>timers.push(setTimeout(f,t));
+function save(){try{localStorage.bk=JSON.stringify(S)}catch(e){}}
+function beep(f){if(S.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
+function show(){$('name').value=S.name;$('snd').textContent=S.mute?'🔇':'🔊';
+ $('stats').textContent=`المستوى ${1+Math.floor(S.xp/100)} | XP ${S.xp} | العملات ${S.coins} | فوز ${S.wins} | خسارة ${S.losses} | المباريات ${S.wins+S.losses}`;save()}
+$('name').onchange=e=>{S.name=e.target.value.trim()||'لاعب';save()};
+function back(){if($('game').hidden)return false;timers.forEach(clearTimeout);G=null;$('game').hidden=true;$('home').hidden=false;show();return true}
+function start(){timers.forEach(clearTimeout);const n=+$('count').value;
+ G={p:n==2?[0,2]:n==3?[0,1,2]:[0,1,2,3],t:0,die:0,six:0,busy:false,over:false,ai:$('mode').value=='ai',lvl:+$('level').value,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1])};
+ $('home').hidden=true;$('game').hidden=false;turn()}
+const cur=()=>G.p[G.t], bot=()=>G.ai&&cur()!=0, abs=(p,s)=>(p*13+s)%52;
+function moves(){return [0,1,2,3].filter(k=>{const s=G.pos[cur()][k];return s<0?G.die==6:s+G.die<=56})}
+function victims(p,s){if(s<0||s>50||SAFE.includes(abs(p,s)))return[];const out=[];
+ for(const q of G.p)if(q!=p)G.pos[q].forEach((v,k)=>{if(v>=0&&v<=50&&abs(q,v)==abs(p,s))out.push([q,k])});return out}
+function turn(){G.die=0;G.busy=false;draw();$('msg').textContent='دور '+NAMES[cur()]+(bot()?' (كمبيوتر)':'');$('msg').style.color=COL[cur()];
+ $('dice').textContent='🎲';if(bot())later(()=>roll(true),600)}
+function next(){G.six=0;G.t=(G.t+1)%G.p.length;turn()}
+function roll(auto){if(!G||G.over||G.busy||G.die||(bot()&&!auto))return;G.busy=true;let n=0;
+ const spin=()=>{const d=1+Math.floor(Math.random()*6);$('dice').textContent='⚀⚁⚂⚃⚄⚅'[d-1];beep(200+d*40);
+  if(++n<8)return later(spin,70);G.die=d;G.busy=false;G.six=d==6?G.six+1:0;const m=moves();
+  if(G.six==3||!m.length){G.busy=true;return later(next,800)}
+  draw();if(bot())later(()=>move(pick(m)),600)};spin()}
+function pick(m){if(!G.lvl)return m[Math.floor(Math.random()*m.length)];
+ const score=k=>{const s=G.pos[cur()][k],to=s<0?0:s+G.die;return (to==56?500:0)+(victims(cur(),to).length?400:0)+(s<0?300:0)+(SAFE.includes(abs(cur(),to))?50:0)+to};
+ return m.reduce((a,b)=>score(b)>score(a)?b:a)}
+function move(k){const p=cur(),s=G.pos[p][k],to=s<0?0:s+G.die,v=victims(p,to);G.pos[p][k]=to;v.forEach(([q,j])=>G.pos[q][j]=-1);beep(v.length?120:600);
+ if(G.pos[p].every(x=>x==56))return win(p);
+ if(G.die==6||v.length||to==56){if(G.die!=6)G.six=0;turn()}else next()}
+function win(p){G.over=true;draw();$('msg').textContent='👑 الفائز: '+NAMES[p];
+ if(G.ai){if(p==0){S.wins++;S.coins+=50;S.xp+=40}else{S.losses++;S.xp+=10}save()}}
+function draw(){const cells=[...Array(225)].map(()=>document.createElement('div')),at=x=>cells[x[0]*15+ +x[1]],xy=s=>s.split(',').map(Number);
+ TRACK.forEach((s,i)=>{const c=at(xy(s));c.style.background='#fff';if(SAFE.includes(i))c.textContent='★'});
+ HOME.forEach((h,p)=>{h.forEach(s=>at(xy(s)).style.background=COL[p]);const[r,c]=BASE[p];for(let y=-2;y<4;y++)for(let x=-2;x<4;x++)at([r+y,c+x]).style.background=COL[p]+'88';at([7,7]).textContent='♚'});
+ const can=G.die&&!G.over?moves():[];
+ G.p.forEach(p=>G.pos[p].forEach((s,k)=>{const t=document.createElement('i');t.style.background=COL[p];
+  const where=s<0?[BASE[p][0]+(k>>1),BASE[p][1]+(k&1)]:s<51?xy(TRACK[abs(p,s)]):s<56?xy(HOME[p][s-51]):[7,7];
+  if(p==cur()&&can.includes(k)){t.className='can';if(!bot()){const c=at(where);t.onclick=c.onclick=e=>{e.stopPropagation();if(G.die&&!G.over)move(k)}}}
+  at(where).appendChild(t)}));
+ $('board').replaceChildren(...cells)}
+show()
+</script></html>
