@@ -15,22 +15,39 @@ body{background:radial-gradient(circle at top,#2a2418,#101014 60%) fixed;min-hei
 .cards b{display:block;font-size:52px}.cards span{display:block;margin-top:8px;background:#d9b45b;color:#111;border-radius:6px;padding:6px}
 #cboard{display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;direction:ltr;width:min(94vw,440px);aspect-ratio:1;margin:0 auto 8px}
 #cboard div{display:flex;align-items:center;justify-content:center;background:#c9b38a;font-size:min(9vw,42px);min-height:0}#cboard .d{background:#7a5c3a}#cboard .sel{background:#d9b45b}#cboard .to{box-shadow:inset 0 0 0 4px #2e9e5b}
-</style>
-<h1>♚ BOARD KINGS</h1><p>Rule Every Game.</p>
+.card{width:72px;height:104px;background:#fffaf0;color:#111;font-weight:700;padding:4px}.card:disabled{color:#111;opacity:1}
+.slogan{margin:0 0 14px;color:#bfae85;font:italic 16px serif}
+#home{max-width:440px;margin:auto}
+.profile{display:flex;gap:12px;align-items:center;text-align:start;background:#1d1b20;border:1px solid #d9b45b66;border-radius:16px;padding:12px}
+.profile>div:last-child{flex:1}.profile input{border:0;background:none;padding:0;margin:0;font-size:20px;font-weight:700;width:100%}.profile p{margin:4px 0;font-size:13px;color:#bfae85}
+.av{width:58px;height:58px;border-radius:50%;background:#d9b45b;color:#17130a;font-size:36px;display:flex;align-items:center;justify-content:center}
+.bar{height:6px;background:#fff2;border-radius:3px}.bar i{display:block;height:100%;width:0;border:0;border-radius:3px;background:#d9b45b;box-shadow:none;min-width:0;min-height:0}
+.stats,.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.opts{grid-template-columns:repeat(3,1fr)}
+.stats div{font-size:12px;color:#bfae85}.stats b{display:block;font-size:22px;color:#fff}
+.opts label{font-size:12px;color:#bfae85}.opts select{width:100%;margin:4px 0 0;padding:9px 6px;font-size:14px}
+.cards button{margin:0;border-radius:18px;background:radial-gradient(circle at 50% 30%,var(--f),#141217 95%);color:#f1d58e;box-shadow:inset 0 0 0 3px #141217,inset 0 0 0 4px #d9b45b55}
+</style><link rel="stylesheet" href="polish.css">
+<h1>♚ BOARD KINGS</h1><p class="slogan" dir="ltr">Rule Every Game.</p>
 <section id="home">
- <input id="name" aria-label="اسم اللاعب" maxlength="16"><p id="stats"></p>
- 
- <select id="mode"><option value="ai">ضد الكمبيوتر</option><option value="local">على نفس الهاتف</option></select>
- <select id="count"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option></select>
- <select id="level"><option value="0">سهل</option><option value="1" selected>متوسط</option></select>
- <div class="cards">
-<button onclick="start()"><b>🎲</b>LUDO<span>العب</span></button><button onclick="chess()"><b>♚</b>CHESS<span>العب</span></button><button onclick="domino()"><b>🁫</b>DOMINO<span>العب</span></button></div><button id="snd" onclick="S.mute=!S.mute;show()"></button>
+<div class="profile"><div class="av">♚&#xFE0E;</div><div><input id="name" aria-label="اسم اللاعب" maxlength="16"><p id="lvl"></p><div class="bar"><i id="xp"></i></div></div></div>
+<div class="stats" id="stats"></div>
+<div class="opts">
+<label>الخصم<select id="mode"><option value="ai">الكمبيوتر</option><option value="local">صديق</option></select></label>
+<label>الصعوبة<select id="level"><option value="0">سهل</option><option value="1" selected>متوسط</option></select></label>
+<label>لاعبو LUDO<select id="count"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label></div>
+<div class="cards">
+<button style="--f:#7d1f2a" onclick="start()"><b>🎲</b>LUDO<span>العب</span></button>
+<button style="--f:#174a38" onclick="chess()"><b>♞&#xFE0E;</b>CHESS<span>العب</span></button>
+<button style="--f:#1c3566" onclick="domino()"><b>🁫</b>DOMINO<span>العب</span></button>
+<button style="--f:#4d2462" onclick="ronda()"><b>🃏</b>RONDA<span>العب</span></button></div>
+<button id="snd" aria-label="الصوت" onclick="S.mute=!S.mute;show()"></button>
 </section>
 <section id="game" hidden>
  <h3 id="msg"></h3><div id="board"></div><button id="dice" onclick="roll()">🎲</button><br>
  <button onclick="start()">إعادة المباراة</button><button onclick="back()">القائمة</button>
 </section>
 <section id="chess" hidden><h3 id="cmsg"></h3><div id="cboard"></div>الترقية <select id="promo"><option value="q">وزير</option><option value="r">رخ</option><option value="b">فيل</option><option value="n">حصان</option></select><br><button onclick="chess()">إعادة</button><button onclick="back()">القائمة</button></section>
+<section id="ronda" hidden><p id="rscore"></p><h3 id="rmsg"></h3><div id="rtable" style="min-height:150px"></div><hr><div id="rhand"></div><button onclick="back()">القائمة</button></section>
 <section id="domino" hidden><p id="dscore"></p><h3 id="dmsg"></h3><p id="line" dir="ltr"></p><div id="hand" dir="ltr"></div><button onclick="back()">القائمة</button></section>
 <script>
 const $=id=>document.getElementById(id), COL=['#c62828','#2e7d32','#f9a825','#1565c0'], NAMES=['الأحمر','الأخضر','الأصفر','الأزرق'];
@@ -44,7 +61,8 @@ const later=(f,t)=>timers.push(setTimeout(f,t));
 function save(){try{localStorage.bk=JSON.stringify(S)}catch(e){}}
 function beep(f){if(S.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}}
 function show(){$('name').value=S.name;$('snd').textContent=S.mute?'🔇':'🔊';
- $('stats').textContent=`المستوى ${1+Math.floor(S.xp/100)} | XP ${S.xp} | العملات ${S.coins} | فوز ${S.wins} | خسارة ${S.losses} | المباريات ${S.wins+S.losses}`;save()}
+ $('lvl').textContent=`المستوى ${1+Math.floor(S.xp/100)}، ${S.xp%100}/100 XP`;$('xp').style.width=S.xp%100+'%';
+ $('stats').innerHTML=[['العملات',S.coins],['فوز',S.wins],['خسارة',S.losses],['المباريات',S.wins+S.losses]].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('');save()}
 $('name').onchange=e=>{S.name=e.target.value.trim()||'لاعب';save()};
 function back(){if($('game').hidden)return false;timers.forEach(clearTimeout);G=null;$('game').hidden=true;$('home').hidden=false;show();return true}
 function start(){timers.forEach(clearTimeout);const n=+$('count').value;
@@ -80,4 +98,4 @@ function draw(){const cells=[...Array(225)].map(()=>document.createElement('div'
   at(where).appendChild(t)}));
  $('board').replaceChildren(...cells)}
 show()
-</script><script src="chess.js"></script><script src="more.js"></script></html>
+</script><script src="chess.js"></script><script src="more.js"></script><script src="ronda.js"></script><script src="ronda-ui.js"></script><script src="polish.js"></script></html>
