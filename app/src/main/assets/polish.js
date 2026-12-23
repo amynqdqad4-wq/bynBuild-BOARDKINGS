@@ -14,3 +14,17 @@ new MutationObserver(()=>{const m=['msg','cmsg','dmsg','rmsg'].map($).find(e=>!e
  for(let k=0;k<60;k++){const c=mk('conf');c.style.cssText=`left:${Math.random()*100}%;background:${COL[k%4]};animation-delay:${Math.random()}s`;o.appendChild(c)}
  o.querySelector('button').onclick=()=>o.remove();document.body.appendChild(o);[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f),k*130))
 }).observe(document.body,{subtree:true,childList:true,characterData:true});
+const sv=b=>`<svg viewBox="0 0 40 40" width="34" height="34">${b}</svg>`;
+const SUITS={
+'🪙':sv('<circle cx="20" cy="20" r="16" fill="#e2a81f" stroke="#8a6200" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="#b3261e"/>'),
+'🏆':sv('<path d="M8 5h24q0 18-12 19Q8 23 8 5zM17 23h6v9h8v4H9v-4h8z" fill="#b3261e"/>'),
+'⚔️':sv('<path d="M20 2l5 8v17h-10V10z" fill="#3b6ea8"/><path d="M8 27h24v4H8zM17 31h6v8h-6z" fill="#8a6a2c"/>'),
+'🪵':sv('<path d="M16 38L13 9q7-12 14 0l-3 29z" fill="#2e6b2e"/><path d="M14 16l-7-4M26 22l7-4" stroke="#2e6b2e" stroke-width="4"/>')};
+const prevR=rdraw;
+rdraw=function(){prevR();for(const e of document.querySelectorAll('#ronda .card em'))e.innerHTML=SUITS[e.textContent]||e.innerHTML};
+const oldDraw=draw;
+draw=function(){oldDraw();const c=$('board').children,at=(r,k)=>c[r*15+k];
+ BASE.forEach(([r,k],p)=>{for(let y=-2;y<4;y++)for(let x=-2;x<4;x++){const e=at(r+y,k+x),inner=y>-2&&y<3&&x>-2&&x<3;e.style.background=inner?'#fffaf0':COL[p];e.style.borderColor='transparent'}});
+ [0,13,26,39].forEach((i,p)=>{const[r,k]=TRACK[i].split(',');at(+r,+k).style.background=COL[p]+'99'});
+ const tri=(a,x,y)=>`linear-gradient(${a},${x} 50%,${y} 50%)`,[R_,G_,Y_,B_]=COL;
+ [[6,6,tri('45deg',R_,G_)],[6,7,G_],[6,8,tri('135deg',G_,Y_)],[7,6,R_],[7,7,'#d9b45b'],[7,8,Y_],[8,6,tri('135deg',R_,B_)],[8,7,B_],[8,8,tri('45deg',B_,Y_)]].forEach(([r,k,v])=>{at(r,k).style.background=v;at(r,k).style.borderColor='transparent'})};

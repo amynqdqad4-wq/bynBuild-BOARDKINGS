@@ -27,7 +27,7 @@ function deal(){timers.forEach(clearTimeout);const all=[];for(let a=0;a<7;a++)fo
  Object.assign(D,{h:[all.slice(0,7),all.slice(7,14)],pile:all.slice(14),line:[],passes:0,over:false});
  const w=t=>(t[0]==t[1]?100:0)+t[0]+t[1],best=h=>Math.max(...h.map(w));D.t=best(D.h[0])>=best(D.h[1])?0:1;
  const i=D.h[D.t].findIndex(t=>w(t)==best(D.h[D.t]));play(i)}
-function play(i,left){const t=D.h[D.t][i];if(D.over||!fits(t))return;D.h[D.t].splice(i,1);D.passes=0;beep(400);
+function play(i,left){const t=D.h[D.t][i];if(D.over||!fits(t))return;D.h[D.t].splice(i,1);D.pick=null;D.passes=0;beep(400);
  const L=D.line;if(!L.length)L.push(t);else{const a=L[0][0],z=L.at(-1)[1],canL=t.includes(a),canR=t.includes(z);
   if(canL&&(left||!canR))L.unshift(t[1]==a?t:[t[1],t[0]]);else L.push(t[0]==z?t:[t[1],t[0]])}
  D.h[D.t].length?pass():end(D.t)}
@@ -39,12 +39,12 @@ function end(w){D.over=true;if(w>=0)D.score[w]+=Math.max(0,pips(D.h[1-w])-(D.h[w
  if(D.ai&&Math.max(...D.score)>=100)reward(D.score[0]>=100);D.winner=w;ddraw()}
 function ddraw(){const done=Math.max(...D.score)>=100,tile=t=>`[${t[0]}|${t[1]}]`,me=D.ai?0:D.t,names=D.ai?['أنت','الكمبيوتر']:['اللاعب 1','اللاعب 2'];
  $('dscore').textContent=`${names[0]} ${D.score[0]} — ${names[1]} ${D.score[1]} (إلى 100)`;
- $('dmsg').textContent=D.over?(D.winner<0?'جولة متعادلة':(done?'👑 فاز بالمباراة: ':'فاز بالجولة: ')+names[D.winner]):'دور '+names[D.t];
+ $('dmsg').textContent=D.over?(D.winner<0?'جولة متعادلة':(done?'👑 فاز بالمباراة: ':'فاز بالجولة: ')+names[D.winner]):D.ai?(D.t?'دور الكمبيوتر':'دورك'):'دور '+names[D.t];
  $('line').textContent=D.line.map(tile).join(' ');$('hand').replaceChildren();
  const btn=(txt,f)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;$('hand').appendChild(b);return b};
  if(D.over)return btn(done?'مباراة جديدة':'الجولة التالية',done?domino:deal);
  if(D.hide)return btn('مرّر الهاتف إلى '+names[D.t]+' ثم اضغط',()=>{D.hide=false;ddraw()});
  if(D.ai&&D.t==1)return;
- D.h[me].forEach((t,i)=>{const L=D.line,both=L.length&&t.includes(L[0][0])&&t.includes(L.at(-1)[1]);
-  if(both){btn(tile(t)+' يسار',()=>play(i,true));btn(tile(t)+' يمين',()=>play(i))}else btn(tile(t),()=>play(i)).disabled=!fits(t)});
+ D.h[me].forEach((t,i)=>{const L=D.line,both=L.length&&L[0][0]!=L.at(-1)[1]&&t.includes(L[0][0])&&t.includes(L.at(-1)[1]);
+  if(both&&D.pick!==i){btn(tile(t),()=>{D.pick=i;ddraw()})}else if(both){btn(tile(t)+' يسار',()=>play(i,true));btn(tile(t)+' يمين',()=>play(i))}else btn(tile(t),()=>play(i)).disabled=!fits(t)});
  if(!D.h[me].some(fits))btn(D.pile.length?'اسحب ('+D.pile.length+')':'تمرير',draw1)}

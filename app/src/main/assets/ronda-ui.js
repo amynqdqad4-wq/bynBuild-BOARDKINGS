@@ -11,7 +11,7 @@ function rbot(){const h=R.hands[1],gain=c=>{const n=RD.takes(R.table,c.r).length
 function rdraw(){const names=R.ai?['أنت','الكمبيوتر']:['اللاعب 1','اللاعب 2'],me=R.ai?0:R.t;
  const card=(c,f)=>{const b=document.createElement('button');b.className='card';b.textContent=RD.ranks[c.r]+' '+['🪙','🏆','⚔️','🪵'][c.s];if(f)b.onclick=f;else b.disabled=true;return b};
  $('rscore').textContent=`${names[0]} ${R.score[0]} — ${names[1]} ${R.score[1]} (إلى 41)`;
- $('rmsg').textContent=(R.over?(rEnd()?'👑 الفائز: '+names[R.score[0]>R.score[1]?0:1]:'انتهت الجولة'):'دور '+names[R.t])+R.note;
+ $('rmsg').textContent=(R.over?(rEnd()?'👑 الفائز: '+names[R.score[0]>R.score[1]?0:1]:'انتهت الجولة'):R.ai?(R.t?'دور الكمبيوتر':'دورك'):'دور '+names[R.t])+(R.note?'\n'+R.note.trim().replace(/ ?للاعب (\d)/g,(m,n)=>': '+names[n-1]):'');
  $('rtable').replaceChildren(...R.table.map(c=>card(c)));
  const box=$('rhand');box.replaceChildren();
  const act=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.appendChild(b)};
