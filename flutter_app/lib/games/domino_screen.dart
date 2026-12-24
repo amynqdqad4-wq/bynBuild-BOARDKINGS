@@ -13,7 +13,7 @@ class DominoScreen extends StatefulWidget {
 }
 
 class _DominoScreenState extends State<DominoScreen> {
-  late List<List<int>> hands;
+  late List<List<List<int>>> hands;
   late List<List<int>> table;
   late List<List<int>> stock;
   int players = 2;
